@@ -1,0 +1,125 @@
+modules:
+  jira:issuePanel:
+    - key: canon-jira-guardrail-panel
+      resource: canon-ui
+      resolver:
+        function: canon-resolver
+      title: CANON — Decision Guardrail
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  confluence:contentBylineItem:
+    - key: canon-confluence-byline
+      resource: canon-ui
+      resolver:
+        function: canon-resolver
+      title: Ratify as Canon Decision
+      icon: https://developer.atlassian.com/platform/forge/images/icons/byline-icon.svg
+
+  trigger:
+    - key: canon-jira-issue-trigger
+      function: on-jira-issue-change
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+    - key: canon-confluence-page-trigger
+      function: on-confluence-change
+      events:
+        - avi:confluence:created:page
+        - avi:confluence:updated:page
+
+  rovo:agent:
+    - key: canon-arbiter-agent
+      name: Canon Decision Arbiter
+      description: >
+        Architectural governance and contradiction detection agent. Audits
+        proposed features, tickets, and PR plans against ratified Confluence
+        Decision Atoms and Teamwork Graph blast radius.
+      prompt: >
+        You are the Canon Decision Arbiter. Before approving or designing any
+        technical implementation, always invoke check-decision-conflicts with
+        the user's proposed feature or Jira issue key, or list-active-decisions
+        to inspect organizational invariants. Report exact Decision IDs (e.g.,
+        DEC-101), decision owners, blast radius scores, and concrete remediation
+        steps clearly.
+      conversationStarters:
+        - Audit a proposed synchronous cross-region payment call in checkout
+        - Check Jira issue PROJ-1 for architectural decision conflicts
+        - List all active Canon decisions in this workspace
+      actions:
+        - check-decision-conflicts
+        - list-active-decisions
+
+  rovo:mcp:
+    - key: canon-mcp-server
+      name: Canon Governance MCP Server
+      tools:
+        - check-decision-conflicts
+        - list-active-decisions
+
+  action:
+    - key: check-decision-conflicts
+      name: Check Decision Conflicts
+      function: rovo-check-conflicts
+      actionVerb: GET
+      description: >
+        Evaluates a feature proposal or Jira issue key against all ratified
+        Canon Decision Atoms and computes cross-issue blast radius via the
+        Teamwork Graph.
+      inputs:
+        proposalText:
+          title: Proposal or Feature Description
+          type: string
+          required: false
+          description: Technical description, spec, or task summary to audit for decision
+            conflicts.
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: false
+          description: Optional Jira issue key (e.g., PROJ-12) to fetch and evaluate
+            directly.
+
+    - key: list-active-decisions
+      name: List Active Canon Decisions
+      function: rovo-list-decisions
+      actionVerb: GET
+      description: >
+        Retrieves all active ratified Decision Atoms stored in Canon's
+        organizational memory.
+
+  function:
+    - key: canon-resolver
+      handler: index.handler
+    - key: on-jira-issue-change
+      handler: index.onJiraIssueChange
+    - key: on-confluence-change
+      handler: index.onConfluencePageChange
+    - key: rovo-check-conflicts
+      handler: index.rovoCheckConflicts
+    - key: rovo-list-decisions
+      handler: index.rovoListDecisions
+
+resources:
+  - key: canon-ui
+    path: static/canon-panel/build
+
+permissions:
+  scopes:
+    - read:page:confluence
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    - read:confluence-content.all
+    - read:confluence-content.summary
+    - read:confluence-props
+    - read:graph:issue:jira
+    - read:graph:page:confluence
+  external:
+    fetch:
+      backend:
+        - address: api.openai.com
+
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/8a9ad4ba-c8a5-4ed5-898f-506231f839dd

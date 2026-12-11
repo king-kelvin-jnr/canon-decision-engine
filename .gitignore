@@ -1,0 +1,5 @@
+node_modules/
+static/canon-panel/node_modules/
+static/canon-panel/build/
+.env
+*.log

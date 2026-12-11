@@ -1,0 +1,18 @@
+{
+  "name": "canon-decision-engine",
+  "version": "1.0.0",
+  "description": "CANON — Decision Decay & Contradiction Engine for Jira, Confluence, Rovo, and MCP",
+  "private": true,
+  "scripts": {
+    "build:ui": "cd static/canon-panel && npm install && npm run build",
+    "deploy": "forge deploy -e production",
+    "lint": "forge lint"
+  },
+  "dependencies": {
+    "@forge/api": "^4.1.0",
+    "@forge/resolver": "^1.6.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
